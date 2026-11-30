@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G Game — Терминал киберспорта (Тюмень)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --bg: #050505;
+            --panel: #0A0A0A;
+            --border: #1A1A1A;
+            --neon-green: #00FF41;
+            --neon-cyan: #00FFFF;
+            --text: #D1D1D1;
+            --text-muted: #666;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Share Tech Mono', monospace;
+            line-height: 1.5;
+            background-image: 
+                linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            background-attachment: fixed;
+        }
+
+        h1, h2, h3, h4, .mono { font-family: 'Share Tech Mono', monospace; text-transform: uppercase; }
+        .sans { font-family: 'Inter', sans-serif; }
+
+        /* ХЕДЕР */
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 5, 0.9);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .logo { font-size: 24px; color: var(--neon-green); display: flex; align-items: center; gap: 10px; }
+        .logo span { color: var(--neon-cyan); }
+        .status { font-size: 12px; color: var(--neon-green); display: flex; align-items: center; gap: 5px; }
+        .status::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--neon-green); border-radius: 50%; box-shadow: 0 0 8px var(--neon-green); animation: blink 2s infinite; }
+        
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .btn {
+            background: transparent;
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+            padding: 10px 20px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 14px;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn:hover { background: var(--neon-green); color: #000; box-shadow: 0 0 15px rgba(0, 255, 65, 0.5); }
+
+        /* ГЕРОЙ */
+        .hero { padding: 100px 5% 60px; border-bottom: 1px solid var(--border); position: relative; }
+        .hero h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1; margin-bottom: 20px; color: #fff; text-shadow: 0 0 10px rgba(0, 255, 65, 0.3); }
+        .hero h1 span { color: var(--neon-green); }
+        .hero p { color: var(--text-muted); font-size: 18px; max-width: 600px; margin-bottom: 30px; }
+        
+        .hero-stats { display: flex; gap: 30px; margin-top: 40px; flex-wrap: wrap; }
+        .stat-box { border: 1px solid var(--border); padding: 15px 25px; background: var(--panel); }
+        .stat-box .val { color: var(--neon-cyan); font-size: 24px; font-weight: bold; }
+        .stat-box .lbl { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+
+        /* ИНТЕРАКТИВНЫЕ БЛОКИ */
+        .section-title { font-size: 24px; color: var(--neon-green); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .section-title::before { content: '>'; color: var(--neon-cyan); }
+        
+        /* ВКЛАДКИ АДРЕСОВ */
+        .loc-tabs { display: flex; gap: 10px; margin: 40px 5% 20px; flex-wrap: wrap; }
+        .loc-tab {
+            background: var(--panel); border: 1px solid var(--border); color: var(--text-muted);
+            padding: 15px 30px; cursor: pointer; font-family: 'Share Tech Mono', monospace;
+            font-size: 16px; transition: 0.3s; flex: 1; text-align: center; min-width: 250px;
+        }
+        .loc-tab.active { border-color: var(--neon-green); color: var(--neon-green); box-shadow: inset 0 0 15px rgba(0,255,65,0.1); }
+        .loc-tab:hover { border-color: var(--neon-cyan); }
+
+        /* ТАРИФЫ */
+        .pricing-area { padding: 0 5% 60px; display: none; }
+        .pricing-area.active { display: block; }
+        
+        .zone-tabs { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .zone-tab {
+            background: transparent; border-bottom: 2px solid var(--border); color: var(--text-muted);
+            padding: 10px 20px; cursor: pointer; font-family: 'Share Tech Mono', monospace;
+            font-size: 16px; transition: 0.3s;
+        }
+        .zone-tab.active { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+
+        .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .price-card {
+            background: var(--panel); border: 1px solid var(--border); padding: 20px;
+            position: relative; transition: 0.3s; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .price-card:hover { border-color: var(--neon-green); background: #0f0f0f; }
+        .price-card .pkg { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; }
+        .price-card .amount { font-size: 28px; color: #fff; }
+        .price-card .amount small { font-size: 14px; color: var(--neon-green); }
+        .price-card .time-info { font-size: 11px; color: var(--text-muted); margin-top: 10px; border-top: 1px solid #222; padding-top: 10px; }
+
+        /* ЖЕЛЕЗО (СПЕЦИФИКАЦИИ) */
+        .hardware-section { padding: 60px 5%; border-top: 1px solid var(--border); background: #080808; }
+        .hw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px; }
+        .hw-card { background: var(--panel); border-left: 3px solid var(--neon-cyan); padding: 25px; }
+        .hw-card h3 { color: var(--neon-cyan); font-size: 20px; margin-bottom: 15px; border-bottom: 1px dashed #333; padding-bottom: 10px; }
+        .hw-list { list-style: none; font-size: 13px; color: var(--text); font-family: 'Inter', sans-serif; }
+        .hw-list li { margin-bottom: 8px; padding-left: 15px; position: relative; }
+        .hw-list li::before { content: '■'; position: absolute; left: 0; color: var(--neon-green); font-size: 10px; top: 4px; }
+        .hw-list span { color: var(--neon-green); font-weight: 600; }
+
+        /* ИГРЫ */
+        .games-section { padding: 60px 5%; border-top: 1px solid var(--border); }
+        .games-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .game-tag { background: #111; border: 1px solid #333; padding: 8px 15px; font-size: 13px; color: #fff; }
+        .game-tag:hover { border-color: var(--neon-green); color: var(--neon-green); }
+        .games-note { margin-top: 20px; color: var(--text-muted); font-size: 14px; font-family: 'Inter', sans-serif; max-width: 800px; }
+
+        /* ФОРМА */
+        .booking { padding: 80px 5%; border-top: 1px solid var(--border); }
+        .form-container { max-width: 600px; margin: 0 auto; background: var(--panel); border: 1px solid var(--neon-green); padding: 40px; box-shadow: 0 0 30px rgba(0, 255, 65, 0.1); }
+        .form-container h2 { text-align: center; color: var(--neon-green); margin-bottom: 30px; font-size: 24px; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; color: var(--text-muted); font-size: 12px; margin-bottom: 8px; text-transform: uppercase; }
+        .input-group input, .input-group select {
+            width: 100%; background: #000; border: 1px solid #333; padding: 15px;
+            color: var(--neon-green); font-family: 'Share Tech Mono', monospace; font-size: 16px;
+        }
+        .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--neon-green); }
+        .form-container .btn { width: 100%; margin-top: 10px; padding: 15px; font-size: 18px; }
+
+        /* ФУТЕР */
+        footer { padding: 30px 5%; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; color: var(--text-muted); font-size: 14px; }
+        footer .locations { display: flex; gap: 20px; flex-wrap: wrap; }
+        footer .loc { display: flex; align-items: center; gap: 5px; }
+        footer .loc::before { content: '📍'; font-size: 12px; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 36px; }
+            header { flex-direction: column; gap: 15px; }
+            .form-container { padding: 20px; }
+            footer { flex-direction: column; text-align: center; justify-content: center; }
+            footer .locations { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo mono">G_GAME<span>_v2.0</span></div>
+        <div class="status mono">SYSTEM_ONLINE</div>
+        <a href="#booking" class="btn">Забронировать</a>
+    </header>
+
+    <section class="hero">
+        <h1 class="mono">ТВОЙ <span>КИБЕРСПОРТ</span><br>НАЧИНАЕТСЯ ЗДЕСЬ</h1>
+        <p class="sans">Два филиала в Тюмени, 11 игровых зон, топовое железо и ночные пакеты. Загружайся на полную.</p>
+        
+        <div class="hero-stats mono">
+            <div class="stat-box"><div class="val">4.9</div><div class="lbl">Рейтинг Яндекс</div></div>
+            <div class="stat-box"><div class="val">24/7</div><div class="lbl">Без выходных</div></div>
+            <div class="stat-box"><div class="val">11</div><div class="lbl">Игровых зон</div></div>
+        </div>
+    </section>
+
+    <!-- ВЫБОР ЛОКАЦИИ -->
+    <div class="loc-tabs">
+        <button class="loc-tab active" data-loc="sovetskaya">📍 СОВЕТСКАЯ 51К3</button>
+        <button class="loc-tab" data-loc="respubliki">📍 РЕСПУБЛИКИ 94К1</button>
+    </div>
+
+    <!-- ТАРИФЫ: СОВЕТСКАЯ -->
+    <div class="pricing-area active" id="loc-sovetskaya">
+        <h2 class="section-title">ПРАЙС-ЛИСТ // СОВЕТСКАЯ</h2>
+        
+        <div class="zone-tabs">
+            <button class="zone-tab active" data-zone="regular-sov">Regular</button>
+            <button class="zone-tab" data-zone="vip-sov">VIP</button>
+            <button class="zone-tab" data-zone="boot-sov">Bootcamp</button>
+            <button class="zone-tab" data-zone="bootplus-sov">Bootcamp +-</button>
+            <button class="zone-tab" data-zone="duo-sov">Duo</button>
+            <button class="zone-tab" data-zone="solo-sov">Solo</button>
+        </div>
+
+        <!-- Regular Sov -->
+        <div class="price-grid zone-content active" id="zone-regular-sov">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">150<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">410<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">660<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">990<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (08:00-12:00)</div><div class="amount">400<small>₽</small></div><div class="time-info">Фиксированный пакет</div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">700<small>₽</small></div><div class="time-info">Фиксированный пакет</div></div>
+        </div>
+
+        <!-- VIP Sov -->
+        <div class="price-grid zone-content" id="zone-vip-sov">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">190<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">520<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">870<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">1140<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (08:00-12:00)</div><div class="amount">400<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">900<small>₽</small></div></div>
+        </div>
+
+        <!-- Bootcamp Sov -->
+        <div class="price-grid zone-content" id="zone-boot-sov">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">230<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">640<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">990<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">1470<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (08:00-12:00)</div><div class="amount">500<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">1000<small>₽</small></div></div>
+        </div>
+
+        <!-- Bootcamp +- Sov -->
+        <div class="price-grid zone-content" id="zone-bootplus-sov">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">250<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">700<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">1090<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">1570<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (08:00-12:00)</div><div class="amount">500<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">1200<small>₽</small></div></div>
+        </div>
+
+        <!-- Duo Sov -->
+        <div class="price-grid zone-content" id="zone-duo-sov">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">300<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">850<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">1300<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">2000<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (08:00-12:00)</div><div class="amount">1000<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">2000<small>₽</small></div></div>
+        </div>
+
+        <!-- Solo Sov -->
+        <div class="price-grid zone-content" id="zone-solo-sov">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">450<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">1250<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">2000<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">3000<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (08:00-12:00)</div><div class="amount">1000<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">3000<small>₽</small></div></div>
+        </div>
+    </div>
+
+    <!-- ТАРИФЫ: РЕСПУБЛИКИ -->
+    <div class="pricing-area" id="loc-respubliki">
+        <h2 class="section-title">ПРАЙС-ЛИСТ // РЕСПУБЛИКИ</h2>
+        
+        <div class="zone-tabs">
+            <button class="zone-tab active" data-zone="regular-res">Regular</button>
+            <button class="zone-tab" data-zone="vip-res">VIP</button>
+            <button class="zone-tab" data-zone="boot-res">Bootcamp</button>
+            <button class="zone-tab" data-zone="duo-res">Duo</button>
+            <button class="zone-tab" data-zone="solo-res">Solo</button>
+        </div>
+
+        <!-- Regular Res -->
+        <div class="price-grid zone-content active" id="zone-regular-res">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">150<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">410<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">660<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">990<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (07:00-12:00)</div><div class="amount">400<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">700<small>₽</small></div></div>
+        </div>
+
+        <!-- VIP Res -->
+        <div class="price-grid zone-content" id="zone-vip-res">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">190<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">520<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">870<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">1140<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (07:00-12:00)</div><div class="amount">400<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">900<small>₽</small></div></div>
+        </div>
+
+        <!-- Boot Res -->
+        <div class="price-grid zone-content" id="zone-boot-res">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">230<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">640<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">990<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">1470<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (07:00-12:00)</div><div class="amount">500<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">1000<small>₽</small></div></div>
+        </div>
+
+        <!-- Duo Res -->
+        <div class="price-grid zone-content" id="zone-duo-res">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">260<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">710<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">1150<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">1780<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (07:00-12:00)</div><div class="amount">500<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">1200<small>₽</small></div></div>
+        </div>
+
+        <!-- Solo Res -->
+        <div class="price-grid zone-content" id="zone-solo-res">
+            <div class="price-card"><div class="pkg">Почасовой</div><div class="amount">290<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 3 часа</div><div class="amount">820<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 5 часов</div><div class="amount">1270<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Пакет 8 часов</div><div class="amount">1990<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Утро (07:00-12:00)</div><div class="amount">500<small>₽</small></div></div>
+            <div class="price-card"><div class="pkg">Ночь (23:00-10:00)</div><div class="amount">1500<small>₽</small></div></div>
+        </div>
+    </div>
+
+    <!-- ЖЕЛЕЗО -->
+    <section class="hardware-section">
+        <h2 class="section-title">СПЕЦИФИКАЦИИ ЖЕЛЕЗА</h2>
+        <div class="hw-grid">
+            <div class="hw-card">
+                <h3>REGULAR ZONE (18 ПК)</h3>
+                <ul class="hw-list sans">
+                    <li>Мониторы: <span>240Hz Odyssey G4</span>, AOC 240Hz, 2K 165Hz AOC, Ultrawide 144Hz Mi</li>
+                    <li>Видеокарты: <span>RTX 3070</span> / RTX 3060Ti</li>
+                    <li>Процессоры: <span>Intel i5-12400F</span> / i3-12100F</li>
+                    <li>ОЗУ: <span>DDR4 32Gb</span> / 16Gb</li>
+                    <li>Периферия: Клавиатура Zet Gaming Blade Pro, Мышь Logitech G102, Наушники HyperX Cloud II 7.1</li>
+                    <li>Кресла: <span>Knight Titan и Thunder5X</span></li>
+                    <li>Столы с эргономичным вырезом, коврики XL LanGame</li>
+                </ul>
+            </div>
+            <div class="hw-card">
+                <h3>VIP ZONE (8 ПК)</h3>
+                <ul class="hw-list sans">
+                    <li>Отдельная комната, звукоизоляция</li>
+                    <li>Мониторы: <span>AOC 27" 2K 165Hz</span>, Acer Nitro 32" 170Hz, 34" Ultrawide 2K Mi</li>
+                    <li>Видеокарты: <span>RTX 4060Ti</span> / RTX 3070</li>
+                    <li>Процессоры: <span>Intel i5-12400F</span></li>
+                    <li>ОЗУ: <span>DDR5 16Gb</span> / DDR4 32Gb</li>
+                    <li>Периферия: Zet Gaming Blade Pro, Logitech, HyperX Cloud II 7.1</li>
+                    <li>Кресла: <span>Knight Titan и Knight Craft</span></li>
+                    <li>Столы расширенные 125см, SSD 7Гбит/с</li>
+                </ul>
+            </div>
+            <div class="hw-card">
+                <h3>BOOTCAMP (PRO)</h3>
+                <ul class="hw-list sans">
+                    <li>Разделен на 2ПК+ и 4ПК, полная звукоизоляция</li>
+                    <li>Видеокарты: <span>RTX 4080</span> / <span>RTX 4090</span> (GameRock 24Gb)</li>
+                    <li>Процессоры: <span>Intel i7-12700</span> / i5-13600</li>
+                    <li>ОЗУ: <span>DDR5 32Gb 6000MHz</span></li>
+                    <li>Мониторы: <span>Odyssey G7 32" 2K 240Hz</span>, Asus TUF 32" 2K 170Hz, MSI 32" 2K 170Hz</li>
+                    <li>Клавиатура: <span>Dark Project KD87A</span> (Gateron Teal Cap)</li>
+                    <li>Мышь: Logitech G Pro Hero (25600dpi)</li>
+                    <li>Кресла: <span>Knight Craft</span>, Столы 125см, SSD 7Гбит/с</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ИГРЫ -->
+    <section class="games-section">
+        <h2 class="section-title">ДОСТУПНЫЕ ИГРЫ</h2>
+        <div class="games-grid mono">
+            <div class="game-tag">Dota 2</div>
+            <div class="game-tag">CS2</div>
+            <div class="game-tag">PUBG</div>
+            <div class="game-tag">Fortnite</div>
+            <div class="game-tag">Warzone</div>
+            <div class="game-tag">Valorant</div>
+            <div class="game-tag">WarFace</div>
+            <div class="game-tag">World of Tanks</div>
+            <div class="game-tag">Genshin Impact</div>
+            <div class="game-tag">Rust</div>
+            <div class="game-tag">GTA V</div>
+            <div class="game-tag">Apex Legends</div>
+            <div class="game-tag">League of Legends</div>
+            <div class="game-tag" style="border-color: var(--neon-cyan); color: var(--neon-cyan);">Baldur's Gate 3</div>
+            <div class="game-tag" style="border-color: var(--neon-cyan); color: var(--neon-cyan);">Atomic Heart</div>
+            <div class="game-tag" style="border-color: var(--neon-cyan); color: var(--neon-cyan);">Hogwarts Legacy</div>
+        </div>
+        <p class="games-note">Если нужной игры нет, мы скачаем и установим её на любой ПК по вашей просьбе. Также выдадим аккаунт для игры, если у вас нет своего.</p>
+    </section>
+
+    <!-- ФОРМА БРОНИ -->
+    <section class="booking" id="booking">
+        <div class="form-container">
+            <h2 class="mono">СИСТЕМА БРОНИРОВАНИЯ</h2>
+            <form action="https://formsubmit.co/youkku268@gmail.com" method="POST">
+                <input type="hidden" name="_subject" value="Новая бронь в G Game (Тюмень)!">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="hidden" name="_next" value="https://yandex.ru/maps/-/CXsKbDI4">
+
+                <div class="input-group">
+                    <label>Твой Никнейм</label>
+                    <input type="text" name="Имя" placeholder="Введи имя" required>
+                </div>
+                <div class="input-group">
+                    <label>Телефон для связи</label>
+                    <input type="tel" name="Телефон" placeholder="+7 (___) ___-__-__" required>
+                </div>
+                <div class="input-group">
+                    <label>Локация</label>
+                    <select name="Локация" required>
+                        <option value="Советская 51к3">Советская 51к3</option>
+                        <option value="Республики 94к1">Республики 94к1</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Игровая Зона</label>
+                    <select name="Зона" required>
+                        <option value="Regular">Regular</option>
+                        <option value="VIP">VIP</option>
+                        <option value="Bootcamp">Bootcamp</option>
+                        <option value="Duo">Duo</option>
+                        <option value="Solo">Solo</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Дата и Время</label>
+                    <input type="datetime-local" name="Дата_время" required>
+                </div>
+                <button type="submit" class="btn">Отправить запрос</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="mono">G_GAME © 2026</div>
+        <div class="locations sans">
+            <div class="loc">Тюмень, ул. Советская, 51, корп. 3</div>
+            <div class="loc">Тюмень, ул. Республики, 94, корп. 1</div>
+        </div>
+        <div class="mono">+7 (982) 973-86-86</div>
+    </footer>
+
+    <script>
+        // Логика переключения Локаций
+        const locTabs = document.querySelectorAll('.loc-tab');
+        const pricingAreas = document.querySelectorAll('.pricing-area');
+
+        locTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                locTabs.forEach(t => t.classList.remove('active'));
+                pricingAreas.forEach(p => p.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById('loc-' + tab.dataset.loc).classList.add('active');
+            });
+        });
+
+        // Логика переключения Игровых Зон внутри Локации
+        document.querySelectorAll('.pricing-area').forEach(area => {
+            const zoneTabs = area.querySelectorAll('.zone-tab');
+            const zoneContents = area.querySelectorAll('.zone-content');
+
+            zoneTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Убираем активный класс только внутри текущего блока цен
+                    zoneTabs.forEach(t => t.classList.remove('active'));
+                    zoneContents.forEach(c => c.classList.remove('active'));
+
+                    // Включаем нужный
+                    tab.classList.add('active');
+                    area.querySelector('#zone-' + tab.dataset.zone).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
